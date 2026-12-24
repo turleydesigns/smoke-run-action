@@ -1,0 +1,16 @@
+# Copy to .github/workflows/smoke-run.yml: checks every successful preview deploy and comments on its PR.
+name: Smoke Run check
+on: deployment_status
+permissions:
+  contents: read
+  statuses: write
+  pull-requests: write
+jobs:
+  smoke-run:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: turleydesigns/smoke-run-action@v1
+        with:
+          fail-on: broken
+          # api-key: ${{ secrets.SMOKERUN_API_KEY }}  # optional, lifts the free daily limit
