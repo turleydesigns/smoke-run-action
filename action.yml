@@ -1,0 +1,85 @@
+name: 'Smoke Run check'
+description: 'Run a free, read-only Smoke Run check on a deploy URL and post the result as a PR comment and commit status.'
+author: 'Turley Designs'
+branding:
+  icon: 'activity'
+  color: 'orange'
+inputs:
+  url:
+    description: 'The deploy address to check, for example a preview URL. On a deployment_status event it defaults to the deployment URL.'
+    required: false
+    default: ''
+  api-key:
+    description: 'Optional Smoke Run API key (sk_live_...). Lifts the free daily limit and stores the run in your account. Pass it from a secret.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'When to fail the job: broken (a critical finding, the default), at-risk (any warning too) or never.'
+    required: false
+    default: 'broken'
+  comment:
+    description: 'Post or update one comment on the pull request for this commit.'
+    required: false
+    default: 'true'
+  status:
+    description: 'Set a "Smoke Run check" commit status that links to the full report.'
+    required: false
+    default: 'true'
+  pr-number:
+    description: 'Pull request to comment on. Found from the event or the commit when empty.'
+    required: false
+    default: ''
+  sha:
+    description: 'Commit to set the status on. Defaults to the PR head, the deployment sha or GITHUB_SHA.'
+    required: false
+    default: ''
+  wait-seconds:
+    description: 'Wait up to this many seconds for the URL to answer before checking (fresh previews can take a moment).'
+    required: false
+    default: '60'
+  timeout-seconds:
+    description: 'Give up on the check after this many seconds (30 to 300).'
+    required: false
+    default: '120'
+  github-token:
+    description: 'Token used to comment and set the status.'
+    required: false
+    default: ${{ github.token }}
+  client-name:
+    description: 'Client name sent to Smoke Run. Leave as is.'
+    required: false
+    default: 'smoke-run-github-action'
+outputs:
+  verdict:
+    description: 'healthy, at-risk, broken, inconclusive, limit (free daily limit reached) or error.'
+    value: ${{ steps.check.outputs.verdict }}
+  status:
+    description: 'The check status: complete or inconclusive.'
+    value: ${{ steps.check.outputs.status }}
+  dollars-at-risk:
+    description: 'Estimated monthly dollars at risk (an estimate, not measured sales).'
+    value: ${{ steps.check.outputs.dollars-at-risk }}
+  finding-count:
+    description: 'Number of critical and warning findings.'
+    value: ${{ steps.check.outputs.finding-count }}
+  report-url:
+    description: 'Link to the full report.'
+    value: ${{ steps.check.outputs.report-url }}
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/main.mjs"
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_STATUS: ${{ inputs.status }}
+        INPUT_PR_NUMBER: ${{ inputs.pr-number }}
+        INPUT_SHA: ${{ inputs.sha }}
+        INPUT_WAIT_SECONDS: ${{ inputs.wait-seconds }}
+        INPUT_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_CLIENT_NAME: ${{ inputs.client-name }}

@@ -1,0 +1,9 @@
+{
+  "name": "smoke-run-action",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Action: run a free Smoke Run check on a deploy URL and post the result on the PR.",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "license": "MIT"
+}

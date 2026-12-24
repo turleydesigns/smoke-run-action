@@ -1,0 +1,31 @@
+# Runs the action from this repo on every push and pull request, against getsmokerun.com itself.
+name: self-test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+  pull-requests: write
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: smoke
+        uses: ./
+        with:
+          url: https://getsmokerun.com
+          fail-on: never
+          client-name: smoke-run-action-verify
+      - run: echo "verdict=${{ steps.smoke.outputs.verdict }} report=${{ steps.smoke.outputs.report-url }}"
